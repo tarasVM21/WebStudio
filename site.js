@@ -18,6 +18,7 @@ document.addEventListener("click", (event) => {
   if (!event.target.closest("header")) toggleMenu(false);
 });
 if (home) {
+  swipe($(".hero"), move);
   const intro = $(".intro");
   const slides = [
     ["studio", intro.innerHTML],
@@ -34,6 +35,14 @@ if (home) {
   function move(step) {
     index = (index + step + slides.length) % slides.length;
     $(".scene").src = assets + slides[index][0] + ".webp";
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      intro.animate(
+        [
+          { opacity: 0.3, transform: "translateY(12px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 350 },
+      );
     intro.innerHTML = slides[index][1];
     $(".pager strong").textContent = "0" + (index + 1);
     $(".pager i").style.setProperty(
@@ -115,43 +124,240 @@ document.querySelectorAll("dialog").forEach((dialog) => {
     if (event.target === dialog) dialog.close();
   };
 });
-function render(category) {
-  const grid = $(".grid");
-  grid.replaceChildren();
-  const items = home
-    ? projects.slice(0, 3)
-    : projects.filter((item) => category === "Усі" || item[2] === category);
-  items.forEach(([file, title, type, description]) => {
-    const src = assets + "portfolio-" + file + ".webp";
-    const card = document.createElement("button");
-    card.innerHTML = `<span><img loading="lazy" src="${src}" alt=""></span><strong>${title}</strong>${type}`;
-    card.onclick = () => {
-      modal.querySelector("div").innerHTML =
-        `<img src="${src}" alt="${title}"><article><h2 id="name">${title}</h2>${type}<p>${description}</p><button class="pill">Обговорити проєкт <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M5 5h14v14"/></svg></button></article>`;
-      modal.querySelector("article button").onclick = openBrief;
-      modal.showModal();
-      modal.scrollTop = 0;
-    };
-    grid.append(card);
-  });
-}
-if ($(".grid")) render("Усі");
-if ($(".filters")) {
-  for (const type of ["Усі", "Вебсайти", "Застосунки", "Дизайн", "Маркетинг"]) {
-    const filter = document.createElement("button");
-    filter.textContent = type;
-    filter.setAttribute("aria-pressed", type === "Усі");
-    filter.onclick = () => {
-      $(".filters [aria-pressed=true]").setAttribute("aria-pressed", false);
-      filter.setAttribute("aria-pressed", true);
-      render(type);
-    };
-    $(".filters").append(filter);
+function read(key) {
+  try {
+    return localStorage.getItem("ws:" + key) || "";
+  } catch {
+    return "";
   }
 }
+function save(key, value) {
+  try {
+    localStorage.setItem("ws:" + key, value);
+  } catch {}
+}
+const theme = document.createElement("button");
+theme.className = "theme";
+theme.setAttribute("aria-label", "Темна тема");
+theme.title = "Змінити тему";
+theme.innerHTML =
+  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg>';
+$("header .brief").after(theme);
+function setTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  theme.setAttribute("aria-pressed", dark);
+}
+setTheme(read("theme") === "dark");
+theme.onclick = () => {
+  const dark = !document.body.classList.contains("dark");
+  setTheme(dark);
+  save("theme", dark ? "dark" : "light");
+};
+function swipe(element, callback) {
+  let x, y;
+  element.addEventListener(
+    "touchstart",
+    (e) => {
+      x = e.touches[0].clientX;
+      y = e.touches[0].clientY;
+    },
+    { passive: true },
+  );
+  element.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - x;
+    if (
+      Math.abs(dx) > 60 &&
+      Math.abs(dx) > 2 * Math.abs(e.changedTouches[0].clientY - y)
+    )
+      callback(dx < 0 ? 1 : -1);
+  });
+}
+const favorites = new Set(read("favorites").split(",").filter(Boolean));
+const filters = $(".filters");
+let category = "Усі",
+  query = "",
+  current,
+  visible = [];
+function showCase(item) {
+  current = item;
+  const [file, title, type, description] = item;
+  const saved = favorites.has(file);
+  const url = new URL(
+    home ? "pages/portfolio.html" : "portfolio.html",
+    location.href,
+  );
+  url.hash = file;
+  modal.querySelector("div").innerHTML = `
+ <img src="${assets}portfolio-${file}.webp" alt="${title}">
+ <article><h2 id="name">${title}</h2>${type}<p>${description}</p>
+ <div class="tools"><button class="save" aria-pressed="${saved}">${saved ? "В обраному" : "В обране"}</button>
+ <button class="share">Копіювати посилання</button>
+ <button class="prev" aria-label="Попередня робота">←</button><button class="next" aria-label="Наступна робота">→</button></div>
+ <button class="pill">Обговорити проєкт →</button></article>`;
+  $("#case .pill").onclick = () => {
+    openBrief();
+    form.elements.service.value =
+      { Вебсайти: "Вебсайт", Застосунки: "Застосунок", Дизайн: "Брендинг" }[
+        type
+      ] || type;
+    updateOptions();
+  };
+  const star = $(".save");
+  star.onclick = () => {
+    if (favorites.has(file)) favorites.delete(file);
+    else favorites.add(file);
+    save("favorites", [...favorites].join(","));
+    star.setAttribute("aria-pressed", favorites.has(file));
+    star.textContent = favorites.has(file) ? "В обраному" : "В обране";
+    render();
+  };
+  const share = $(".share");
+  share.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(url.href);
+      share.textContent = "Скопійовано!";
+    } catch {
+      window.prompt("Скопіюйте адресу", url.href);
+    }
+  };
+  $(".prev").onclick = () => stepCase(-1);
+  $(".next").onclick = () => stepCase(1);
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+}
+function stepCase(step) {
+  const list =
+    visible.includes(current) && visible.length > 1 ? visible : projects;
+  showCase(list[(list.indexOf(current) + step + list.length) % list.length]);
+  $(".close").focus({ preventScroll: true });
+}
+modal.onkeydown = (e) => {
+  if (e.key === "ArrowRight") stepCase(1);
+  if (e.key === "ArrowLeft") stepCase(-1);
+};
+swipe(modal, stepCase);
+function render() {
+  const grid = $(".grid");
+  grid.replaceChildren();
+  visible = home
+    ? projects.slice(0, 3)
+    : projects.filter(
+        ([file, title, type]) =>
+          (category === "Усі" ||
+            category === type ||
+            (category === "Обране" && favorites.has(file))) &&
+          (title + " " + type).toLowerCase().includes(query),
+      );
+  if (filters) {
+    $(".count").textContent = "Знайдено робіт: " + visible.length;
+    if (!visible.length)
+      grid.textContent = query
+        ? "Спробуйте іншу назву або категорію."
+        : "Відкрийте роботу й натисніть «В обране».";
+  }
+  for (const item of visible) {
+    const [file, title, type] = item;
+    const card = document.createElement("button");
+    card.innerHTML = `<span><img loading="lazy" src="${assets}portfolio-${file}.webp" alt=""></span><strong>${title}</strong>${type}${favorites.has(file) ? " · В обраному" : ""}`;
+    card.onclick = () => showCase(item);
+    grid.append(card);
+  }
+}
+if (filters) {
+  filters.insertAdjacentHTML(
+    "afterend",
+    '<div class="search"><input type="search" aria-label="Пошук робіт" placeholder="Знайти проєкт…"><span class="count" role="status"></span></div>',
+  );
+  $(".search input").oninput = (e) => {
+    query = e.target.value.trim().toLowerCase();
+    render();
+  };
+  for (const type of [
+    "Усі",
+    "Вебсайти",
+    "Застосунки",
+    "Дизайн",
+    "Маркетинг",
+    "Обране",
+  ]) {
+    const button = document.createElement("button");
+    button.textContent = type;
+    button.setAttribute("aria-pressed", type === category);
+    button.onclick = () => {
+      $(".filters [aria-pressed=true]").setAttribute("aria-pressed", false);
+      button.setAttribute("aria-pressed", true);
+      category = type;
+      render();
+    };
+    filters.append(button);
+  }
+  function openLink() {
+    const item = projects.find(([file]) => file === location.hash.slice(1));
+    if (item) showCase(item);
+  }
+  window.addEventListener("hashchange", openLink);
+  modal.addEventListener("close", () => {
+    if (location.hash)
+      history.replaceState(null, "", location.pathname + location.search);
+  });
+  openLink();
+}
+if ($(".grid")) render();
 const form = $("form");
+const options = {
+  Вебсайт: [
+    "Каталог",
+    "Оплата",
+    "Особистий кабінет",
+    "Кілька мов",
+    "Аналітика",
+    "Онлайн-запис",
+  ],
+  Застосунок: ["iOS", "Android", "Сповіщення", "Авторизація", "Оплата"],
+  Брендинг: ["Логотип", "Паковання", "Брендбук", "Соцмережі"],
+  Маркетинг: ["SEO", "Реклама", "Контент", "Аналітика"],
+  Інше: ["Консультація", "Аудит", "Підтримка"],
+};
+form
+  .querySelector("label")
+  .insertAdjacentHTML(
+    "afterend",
+    "<fieldset><legend>Що додати?</legend></fieldset>",
+  );
+function updateOptions() {
+  const field = $("fieldset");
+  field.innerHTML =
+    "<legend>Що додати?</legend>" +
+    options[form.elements.service.value]
+      .map((o) => `<label><input type="checkbox" value="${o}">${o}</label>`)
+      .join("");
+}
+updateOptions();
+form.elements.service.onchange = updateOptions;
 const brief = () =>
-  form.elements.service.value + "\n\n" + form.elements.description.value.trim();
+  [
+    form.elements.service.value,
+    [...form.querySelectorAll(":checked:not(option)")]
+      .map((i) => i.value)
+      .join(", "),
+    form.elements.description.value.trim(),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+$(".copy").insertAdjacentHTML(
+  "afterend",
+  '<button class="download" type="button">Завантажити TXT</button>',
+);
+$(".download").onclick = () => {
+  if (!form.reportValidity()) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([brief()], { type: "text/plain;charset=utf-8" }),
+  );
+  a.download = "WebStudio-brief.txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 form.oninput = () => {
   $("output").textContent = "";
   $("textarea").setCustomValidity(
