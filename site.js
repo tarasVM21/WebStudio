@@ -21,20 +21,14 @@ if (home) {
   swipe($(".hero"), move);
   const intro = $(".intro");
   const slides = [
-    ["studio", intro.innerHTML],
-    [
-      "code",
-      "<small>Веброзробка</small><h1>Сайти для<br><em>людей.</em></h1><p>Від першого ескізу до запуску продумуємо кожен крок відвідувача на сайті.</p>",
-    ],
-    [
-      "design",
-      "<small>Брендинг</small><h1>Власний стиль<br>для <em>бренду.</em></h1><p>Поєднуємо колір, типографіку й графіку в єдину візуальну мову для вашого бізнесу.</p>",
-    ],
+    intro.innerHTML,
+    "<small>Код і компоненти</small><h1>React <em>UI</em></h1><p>Пошук контактів, облік витрат і фільтри. Перевірте ці функції на прикладах із портфоліо.</p>",
+    "<small>Адаптивний дизайн</small><h1>Веб<em>сайти</em></h1><p>Один сайт для телефона, планшета й ноутбука. Зручне меню, читабельний текст і легкі зображення.</p>",
   ];
   let index = 0;
   function move(step) {
     index = (index + step + slides.length) % slides.length;
-    $(".scene").src = assets + slides[index][0] + ".webp";
+    $(".art").dataset.slide = index;
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
       intro.animate(
         [
@@ -43,7 +37,7 @@ if (home) {
         ],
         { duration: 350 },
       );
-    intro.innerHTML = slides[index][1];
+    intro.innerHTML = slides[index];
     $(".pager strong").textContent = "0" + (index + 1);
     $(".pager i").style.setProperty(
       "--progress",
@@ -54,6 +48,31 @@ if (home) {
   $(".pager button:last-child").onclick = () => move(1);
 }
 const projects = [
+  [
+    "invest",
+    "InvestIQ",
+    "React",
+    "Застосунок для обліку доходів і витрат. У деморежимі можна додати покупку та відразу побачити зміни в балансі й звіті за місяць.",
+    "InvestIQ",
+    "https://tarasvm21.github.io/InvestIQ/#demo",
+  ],
+  [
+    "contacts",
+    "Книга контактів",
+    "React",
+    "Пошук за іменем, додавання та видалення контактів через Redux Toolkit і MockAPI. Дані в демо спільні, тому для тестування використовуйте лише вигадані імена й номери.",
+    "HW-35-react",
+    "https://tarasvm21.github.io/HW-35-react/",
+  ],
+  [
+    "studio",
+    "WebStudio",
+    "Вебсайти",
+    "Початковий сайт вебстудії з адаптивною версткою. Порівняйте його з Taras Dev, щоб простежити зміни в дизайні та функціях.",
+    "WebStudio",
+    "https://taras1326.github.io/WebStudio/",
+  ],
+
   [
     "golden",
     "New Orlean vs Golden Star",
@@ -109,6 +128,11 @@ const projects = [
     "Робочий простір для підприємців. На одному екрані зібрані ключові показники та графіки змін.",
   ],
 ];
+function cover(file) {
+  if (file === "studio") return assets + "studio.webp";
+  if (["invest", "contacts"].includes(file)) return assets + file + ".svg";
+  return assets + "portfolio-" + file + ".webp";
+}
 const modal = $("#case");
 const request = $("#request");
 function openBrief() {
@@ -180,7 +204,11 @@ let category = "Усі",
   visible = [];
 function showCase(item) {
   current = item;
-  const [file, title, type, description] = item;
+  const [file, title, type, description, repo, demo] = item;
+  const owner = file === "studio" ? "Taras1326" : "tarasVM21";
+  const links = repo
+    ? `<div class="external"><a href="${demo}" target="_blank" rel="noopener">Відкрити демо →</a><a href="https://github.com/${owner}/${repo}" target="_blank" rel="noopener">Код на GitHub →</a></div>`
+    : "";
   const saved = favorites.has(file);
   const url = new URL(
     home ? "pages/portfolio.html" : "portfolio.html",
@@ -188,18 +216,21 @@ function showCase(item) {
   );
   url.hash = file;
   modal.querySelector("div").innerHTML = `
- <img src="${assets}portfolio-${file}.webp" alt="${title}">
- <article><h2 id="name">${title}</h2>${type}<p>${description}</p>
+ <img src="${cover(file)}" alt="${title}">
+ <article><h2 id="name">${title}</h2>${repo ? type : "Навчальний макет · " + type}<p>${description}</p>${links}
  <div class="tools"><button class="save" aria-pressed="${saved}">${saved ? "В обраному" : "В обране"}</button>
  <button class="share">Копіювати посилання</button>
  <button class="prev" aria-label="Попередня робота">←</button><button class="next" aria-label="Наступна робота">→</button></div>
- <button class="pill">Обговорити проєкт →</button></article>`;
+ <button class="pill">Створити бриф →</button></article>`;
   $("#case .pill").onclick = () => {
     openBrief();
     form.elements.service.value =
-      { Вебсайти: "Вебсайт", Застосунки: "Застосунок", Дизайн: "Брендинг" }[
-        type
-      ] || type;
+      {
+        React: "Застосунок",
+        Вебсайти: "Вебсайт",
+        Застосунки: "Застосунок",
+        Дизайн: "Брендинг",
+      }[type] || type;
     updateOptions();
   };
   const star = $(".save");
@@ -242,9 +273,10 @@ function render() {
   visible = home
     ? projects.slice(0, 3)
     : projects.filter(
-        ([file, title, type]) =>
+        ([file, title, type, , itemHasRepo]) =>
           (category === "Усі" ||
-            category === type ||
+            (category === type && itemHasRepo) ||
+            (category === "Макети" && !itemHasRepo) ||
             (category === "Обране" && favorites.has(file))) &&
           (title + " " + type).toLowerCase().includes(query),
       );
@@ -258,7 +290,7 @@ function render() {
   for (const item of visible) {
     const [file, title, type] = item;
     const card = document.createElement("button");
-    card.innerHTML = `<span><img loading="lazy" src="${assets}portfolio-${file}.webp" alt=""></span><strong>${title}</strong>${type}${favorites.has(file) ? " · В обраному" : ""}`;
+    card.innerHTML = `<span><img loading="lazy" src="${cover(file)}" alt=""></span><strong>${title}</strong>${item[4] ? type : "Макет · " + type}${favorites.has(file) ? " · В обраному" : ""}`;
     card.onclick = () => showCase(item);
     grid.append(card);
   }
@@ -272,14 +304,7 @@ if (filters) {
     query = e.target.value.trim().toLowerCase();
     render();
   };
-  for (const type of [
-    "Усі",
-    "Вебсайти",
-    "Застосунки",
-    "Дизайн",
-    "Маркетинг",
-    "Обране",
-  ]) {
+  for (const type of ["Усі", "Вебсайти", "React", "Макети", "Обране"]) {
     const button = document.createElement("button");
     button.textContent = type;
     button.setAttribute("aria-pressed", type === category);
@@ -344,17 +369,14 @@ const brief = () =>
   ]
     .filter(Boolean)
     .join("\n\n");
-$(".copy").insertAdjacentHTML(
-  "afterend",
-  '<button class="download" type="button">Завантажити TXT</button>',
-);
-$(".download").onclick = () => {
+form.onsubmit = (event) => {
+  event.preventDefault();
   if (!form.reportValidity()) return;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([brief()], { type: "text/plain;charset=utf-8" }),
   );
-  a.download = "WebStudio-brief.txt";
+  a.download = "Taras-Dev-brief.txt";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
@@ -363,14 +385,6 @@ form.oninput = () => {
   $("textarea").setCustomValidity(
     $("textarea").value.trim() ? "" : "Опишіть ваш проєкт",
   );
-};
-form.onsubmit = (event) => {
-  event.preventDefault();
-  location.href =
-    "mailto:?subject=" +
-    encodeURIComponent("WebStudio — " + form.elements.service.value) +
-    "&body=" +
-    encodeURIComponent(brief());
 };
 $(".copy").onclick = async () => {
   if (!form.reportValidity()) return;

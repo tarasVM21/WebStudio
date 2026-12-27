@@ -3,28 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Контакти — WebStudio</title>
+    <title>Контакти — Taras Dev</title>
     <meta
       name="description"
-      content="WebStudio — Контакти. Дизайн, розробка сайтів, застосунки й брендинг у Києві."
+      content="Taras Dev — Контакти. Веброзробка, інтерактивні сайти та React-застосунки. Переглядайте роботи, відкривайте код і створюйте бриф."
     />
     <link rel="icon" href="../mark.svg" />
     <link rel="stylesheet" href="../site.css" />
     <script defer src="../site.js"></script>
+    <link
+      rel="canonical"
+      href="https://tarasvm21.github.io/WebStudio/pages/contact.html"
+    />
+    <meta name="theme-color" content="#111211" />
   </head>
   <body class="inner">
     <header>
       <div class="wrap row">
         <a class="brand" href="../index.html"
-          ><img src="../mark.svg" alt="" />WebStudio</a
+          ><img src="../mark.svg" alt="" />Taras Dev</a
         >
-        <nav id="links">
+        <nav id="links" aria-label="Головне меню">
           <a href="../index.html">Студія</a
           ><a href="../pages/portfolio.html">Портфоліо</a
           ><a href="../pages/contact.html" aria-current="page">Контакти</a>
         </nav>
         <button class="brief pill">
-          Обговорити проєкт
+          Створити бриф
           <b
             ><svg
               aria-hidden="true"
@@ -52,13 +57,22 @@
         <h1>Контакти</h1>
         <div class="contacts">
           <div>
-            <h3>Офіс у Києві</h3>
-            <p>Бульвар Лесі Українки, 26<br />Пн–Пт · 10:00–19:00</p>
-            <h3>Зв’язок</h3>
-            <p>info@devstudio.com<br />+38 096 111 11 11</p>
-            <p>Навчальний проєкт. Контакти наведено для прикладу.</p>
+            <h3>Тарас · Frontend Developer</h3>
+            <p>На GitHub зібрані мої проєкти, історія змін і приклади коду.</p>
+            <a class="pill" href="https://github.com/tarasVM21"
+              >GitHub · tarasVM21 →</a
+            >
+            <h3>Плануєте сайт?</h3>
+            <p>
+              Створіть бриф із переліком функцій. Його можна зберегти як
+              текстовий файл для обговорення з розробником.
+            </p>
+            <button class="brief pill">Створити бриф →</button>
           </div>
-          <img src="../assets/studio.webp" alt="Команда за роботою" />
+          <img
+            src="../assets/code.webp"
+            alt="Робоче місце розробника з відкритим кодом"
+          />
         </div>
       </section>
     </main>
@@ -67,7 +81,7 @@
         <div class="row">
           <h2>Є ідея?</h2>
           <button class="brief pill">
-            Обговорити проєкт
+            Створити бриф
             <b
               ><svg
                 aria-hidden="true"
@@ -84,7 +98,7 @@
         </div>
         <div class="row">
           <a class="brand" href="../index.html"
-            ><img src="../mark.svg" alt="" />WebStudio</a
+            ><img src="../mark.svg" alt="" />Taras Dev</a
           ><a href="../pages/contact.html"
             >Контакти
             <svg
@@ -140,23 +154,10 @@
           ></textarea>
         </label>
         <p>
-          Це демо. Відкриється чернетка у вашій пошті. Адресу отримувача додайте
-          самостійно.
+          Збережіть опис проєкту на пристрої або скопіюйте його. Дані
+          залишаються у вашому браузері.
         </p>
-        <button class="pill">
-          Створити лист
-          <b
-            ><svg
-              aria-hidden="true"
-              width="1em"
-              height="1em"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M5 19 19 5M5 5h14v14" /></svg
-          ></b></button
+        <button class="pill download">Завантажити TXT ↓</button
         ><button type="button" class="copy">Скопіювати текст</button
         ><output></output>
       </form>

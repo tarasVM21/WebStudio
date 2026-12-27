@@ -3,28 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Студія — WebStudio</title>
+    <title>Студія — Taras Dev</title>
     <meta
       name="description"
-      content="WebStudio — Студія. Дизайн, розробка сайтів, застосунки й брендинг у Києві."
+      content="Taras Dev — Студія. Веброзробка, інтерактивні сайти та React-застосунки. Переглядайте роботи, відкривайте код і створюйте бриф."
     />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="site.css" />
     <script defer src="site.js"></script>
+    <link rel="canonical" href="https://tarasvm21.github.io/WebStudio/" />
+    <meta name="theme-color" content="#111211" />
+    <script defer src="sculpture.js"></script>
   </head>
   <body class="home">
     <header>
       <div class="wrap row">
         <a class="brand" href="index.html"
-          ><img src="mark.svg" alt="" />WebStudio</a
+          ><img src="mark.svg" alt="" />Taras Dev</a
         >
-        <nav id="links">
+        <nav id="links" aria-label="Головне меню">
           <a href="index.html" aria-current="page">Студія</a
           ><a href="pages/portfolio.html">Портфоліо</a
           ><a href="pages/contact.html">Контакти</a>
         </nav>
         <button class="brief pill">
-          Обговорити проєкт
+          Створити бриф
           <b
             ><svg
               aria-hidden="true"
@@ -49,23 +52,20 @@
     </header>
     <main>
       <section class="hero">
-        <img
-          class="scene"
-          src="assets/studio.webp"
-          alt=""
-          fetchpriority="high"
-        />
         <div class="wrap">
+          <div class="art">
+            <canvas aria-hidden="true" id="sculpture"></canvas>
+          </div>
           <div class="intro" aria-live="polite">
-            <small>Студія дизайну та розробки</small>
-            <h1>Цифрові рішення<br />для <em>бізнесу.</em></h1>
+            <small>Студія веброзробки</small>
+            <h1>Taras <em>Dev</em></h1>
             <p>
-              Створюємо сайти, мобільні застосунки та айдентику, що допомагають
-              брендам стати впізнаваними.
+              Адаптивні сайти та застосунки на React. Від першого макета до
+              публікації.
             </p>
           </div>
           <a class="pill" href="pages/portfolio.html"
-            >Наші роботи
+            >Дивитися роботи
             <b
               ><svg
                 aria-hidden="true"
@@ -90,7 +90,7 @@
       </section>
       <section class="wrap block" id="projects">
         <div class="row">
-          <h2>Вибрані роботи</h2>
+          <h2>Вибрані проєкти</h2>
           <a href="pages/portfolio.html"
             >Усі проєкти
             <b
@@ -110,77 +110,36 @@
       </section>
       <section class="services">
         <div class="wrap block">
-          <h2>Послуги</h2>
-          <details>
-            <summary>Веброзробка</summary>
+          <h2>Як створюється сайт</h2>
+          <details open>
+            <summary>01 · Ідея та структура</summary>
             <p>
-              Проєктуємо структуру, створюємо адаптивну верстку та перевіряємо
-              швидкість сайтів — від односторінкових презентацій до
-              інтернет-магазинів.
+              Спочатку визначаємо, хто користуватиметься сайтом і що людина має
+              зробити. Для кав’ярні це може бути перегляд меню, для студії —
+              вибір послуги.
             </p>
           </details>
           <details>
-            <summary>Дизайн застосунків</summary>
+            <summary>02 · Дизайн і верстка</summary>
             <p>
-              Розбираємо шлях користувача, збираємо інтерактивний прототип і
-              готуємо набір компонентів для розробки під iOS та Android.
+              Підбираємо кольори та шрифти, готуємо макет і перевіряємо, як
+              текст і зображення виглядають на вузькому екрані.
             </p>
           </details>
           <details>
-            <summary>Брендинг</summary>
+            <summary>03 · Інтерактивність</summary>
             <p>
-              Створюємо логотип, підбираємо шрифти й кольори. Показуємо, як
-              використовувати їх на сайті, пакованні й у соцмережах.
+              Додаємо потрібні функції — від пошуку й фільтрів до обробки форм і
+              завантаження даних через API.
             </p>
           </details>
           <details>
-            <summary>Маркетинг</summary>
+            <summary>04 · Тестування й запуск</summary>
             <p>
-              Визначаємо аудиторію, готуємо рекламні матеріали й посадкові
-              сторінки та плануємо, як виміряти результат кампанії.
+              Перевіряємо навігацію з клавіатури, кнопки, форми та посилання.
+              Після публікації повторюємо перевірку на доступному всім сайті.
             </p>
           </details>
-        </div>
-      </section>
-      <section class="wrap block">
-        <h2>Команда</h2>
-        <div class="team">
-          <article>
-            <img
-              loading="lazy"
-              src="assets/team-igor.webp"
-              alt="Ігор Дем’яненко"
-            />
-            <h3>Ігор Дем’яненко</h3>
-            Product Designer
-          </article>
-          <article>
-            <img
-              loading="lazy"
-              src="assets/team-olga.webp"
-              alt="Ольга Рєпіна"
-            />
-            <h3>Ольга Рєпіна</h3>
-            Frontend Developer
-          </article>
-          <article>
-            <img
-              loading="lazy"
-              src="assets/team-mukola.webp"
-              alt="Микола Тарасов"
-            />
-            <h3>Микола Тарасов</h3>
-            Marketing
-          </article>
-          <article>
-            <img
-              loading="lazy"
-              src="assets/team-mihailo.webp"
-              alt="Михайло Єрмаков"
-            />
-            <h3>Михайло Єрмаков</h3>
-            UI Designer
-          </article>
         </div>
       </section>
     </main>
@@ -189,7 +148,7 @@
         <div class="row">
           <h2>Є ідея?</h2>
           <button class="brief pill">
-            Обговорити проєкт
+            Створити бриф
             <b
               ><svg
                 aria-hidden="true"
@@ -206,7 +165,7 @@
         </div>
         <div class="row">
           <a class="brand" href="index.html"
-            ><img src="mark.svg" alt="" />WebStudio</a
+            ><img src="mark.svg" alt="" />Taras Dev</a
           ><a href="pages/contact.html"
             >Контакти
             <svg
@@ -262,23 +221,10 @@
           ></textarea>
         </label>
         <p>
-          Це демо. Відкриється чернетка у вашій пошті. Адресу отримувача додайте
-          самостійно.
+          Збережіть опис проєкту на пристрої або скопіюйте його. Дані
+          залишаються у вашому браузері.
         </p>
-        <button class="pill">
-          Створити лист
-          <b
-            ><svg
-              aria-hidden="true"
-              width="1em"
-              height="1em"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M5 19 19 5M5 5h14v14" /></svg
-          ></b></button
+        <button class="pill download">Завантажити TXT ↓</button
         ><button type="button" class="copy">Скопіювати текст</button
         ><output></output>
       </form>

@@ -3,28 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Портфоліо — WebStudio</title>
+    <title>Портфоліо — Taras Dev</title>
     <meta
       name="description"
-      content="WebStudio — Портфоліо. Дизайн, розробка сайтів, застосунки й брендинг у Києві."
+      content="Taras Dev — Портфоліо. Веброзробка, інтерактивні сайти та React-застосунки. Переглядайте роботи, відкривайте код і створюйте бриф."
     />
     <link rel="icon" href="../mark.svg" />
     <link rel="stylesheet" href="../site.css" />
     <script defer src="../site.js"></script>
+    <link
+      rel="canonical"
+      href="https://tarasvm21.github.io/WebStudio/pages/portfolio.html"
+    />
+    <meta name="theme-color" content="#111211" />
   </head>
   <body class="inner">
     <header>
       <div class="wrap row">
         <a class="brand" href="../index.html"
-          ><img src="../mark.svg" alt="" />WebStudio</a
+          ><img src="../mark.svg" alt="" />Taras Dev</a
         >
-        <nav id="links">
+        <nav id="links" aria-label="Головне меню">
           <a href="../index.html">Студія</a
           ><a href="../pages/portfolio.html" aria-current="page">Портфоліо</a
           ><a href="../pages/contact.html">Контакти</a>
         </nav>
         <button class="brief pill">
-          Обговорити проєкт
+          Створити бриф
           <b
             ><svg
               aria-hidden="true"
@@ -50,6 +55,10 @@
     <main>
       <section class="wrap block">
         <h1>Портфоліо</h1>
+        <p>
+          Відкрийте проєкт, щоб переглянути код або демо. У категорії «Макети»
+          зібрані приклади з навчальної WebStudio.
+        </p>
         <div class="filters" aria-label="Категорії"></div>
         <div class="grid"></div>
       </section>
@@ -59,7 +68,7 @@
         <div class="row">
           <h2>Є ідея?</h2>
           <button class="brief pill">
-            Обговорити проєкт
+            Створити бриф
             <b
               ><svg
                 aria-hidden="true"
@@ -76,7 +85,7 @@
         </div>
         <div class="row">
           <a class="brand" href="../index.html"
-            ><img src="../mark.svg" alt="" />WebStudio</a
+            ><img src="../mark.svg" alt="" />Taras Dev</a
           ><a href="../pages/contact.html"
             >Контакти
             <svg
@@ -132,23 +141,10 @@
           ></textarea>
         </label>
         <p>
-          Це демо. Відкриється чернетка у вашій пошті. Адресу отримувача додайте
-          самостійно.
+          Збережіть опис проєкту на пристрої або скопіюйте його. Дані
+          залишаються у вашому браузері.
         </p>
-        <button class="pill">
-          Створити лист
-          <b
-            ><svg
-              aria-hidden="true"
-              width="1em"
-              height="1em"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M5 19 19 5M5 5h14v14" /></svg
-          ></b></button
+        <button class="pill download">Завантажити TXT ↓</button
         ><button type="button" class="copy">Скопіювати текст</button
         ><output></output>
       </form>
